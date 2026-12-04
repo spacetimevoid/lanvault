@@ -1,0 +1,20 @@
+{
+  "name": "lanvault",
+  "version": "1.0.0",
+  "description": "Zero-internet, end-to-end encrypted LAN file transfer tool (X25519 + scrypt PSK + HKDF-SHA256 + AES-256-GCM)",
+  "type": "module",
+  "bin": {
+    "lanvault": "./src/cli.mjs"
+  },
+  "scripts": {
+    "start": "node src/cli.mjs ui",
+    "ui": "node src/cli.mjs ui",
+    "receive": "node src/cli.mjs receive",
+    "send": "node src/cli.mjs send",
+    "test": "node --test test/security-and-transfer.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

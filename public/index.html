@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="lanvault-token" content="__LANVAULT_TOKEN__" />
+  <title>LanVault — Chia sẻ file LAN mã hóa đầu cuối</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #111a2e;
+      --bg-input: #0d1526;
+      --border: #233252;
+      --border-focus: #10b981;
+      --text: #e6edf8;
+      --text-dim: #8ea0c0;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --blue: #3b82f6;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top right, #132544 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 18px 48px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 20px; color: #04131c;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
+    }
+    .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand p { font-size: 13px; color: var(--text-dim); }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      font-size: 11px; font-weight: 600;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+    .badge.blue {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.18));
+      color: #fff;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card h3 { font-size: 14px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; font-weight: 500; }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus { border-color: var(--border-focus); }
+    textarea { resize: vertical; min-height: 76px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+
+    .checkbox-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 12px; font-size: 13px; color: var(--text);
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button.btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary { background: var(--accent); color: #04131c; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: #1a2742; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #223357; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
+
+    .code-box {
+      background: #071020;
+      border: 2px dashed rgba(16, 185, 129, 0.55);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      margin: 14px 0;
+    }
+    .code-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); }
+    .code-value {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #34d399;
+      margin: 6px 0;
+      user-select: all;
+    }
+    .ip-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+    .ip-pill {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #bfdbfe;
+      cursor: pointer;
+    }
+
+    .sas-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      margin-bottom: 14px;
+    }
+    .sas-banner.visible { display: flex; }
+    .sas-code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: #6ee7b7;
+      letter-spacing: 2px;
+    }
+
+    .peer-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .peer-card {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: all 0.15s;
+      min-width: 190px;
+    }
+    .peer-card:hover, .peer-card.selected {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .peer-name { font-weight: 600; font-size: 14px; }
+    .peer-addr { font-size: 12px; color: var(--text-dim); font-family: ui-monospace, monospace; }
+
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 30px 18px;
+      text-align: center;
+      background: rgba(13, 21, 38, 0.65);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .drop-zone p { color: var(--text-dim); font-size: 14px; margin-top: 6px; }
+
+    .file-queue { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .file-meta { color: var(--text-dim); font-size: 12px; font-family: ui-monospace, monospace; }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0a1222;
+      border: 1px solid var(--border);
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-bar-bg {
+      height: 10px;
+      background: #1c2944;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      transition: width 0.15s ease;
+    }
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: ui-monospace, monospace;
+    }
+
+    .log-box {
+      max-height: 190px;
+      overflow-y: auto;
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .log-line.ok { color: #6ee7b7; }
+    .log-line.warn { color: #fcd34d; }
+    .log-line.err { color: #fca5a5; }
+    .log-line.info { color: #cbd5e1; }
+
+    .hint { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #0f2922; border: 1px solid #10b981; color: #d1fae5;
+      padding: 10px 16px; border-radius: 10px; font-size: 13px;
+      opacity: 0; transform: translateY(10px); transition: all 0.2s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">LV</div>
+        <div>
+          <h1>LanVault</h1>
+          <p>Chia sẻ file LAN cục bộ • Mã hóa đầu cuối tuyệt đối • Không cần Internet</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge">X25519 PFS</span>
+        <span class="badge">scrypt PSK</span>
+        <span class="badge">AES-256-GCM</span>
+        <span class="badge">SHA-256</span>
+        <span class="badge blue">100% Offline • Local UI</span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="receive">📥 Nhận file (Máy nhận)</button>
+      <button class="tab-btn" data-tab="send">📤 Gửi file (Máy gửi)</button>
+    </div>
+
+    <!-- RECEIVE PANEL -->
+    <section id="panel-receive" class="panel active">
+      <div class="card">
+        <h2>Thiết lập máy nhận</h2>
+        <div class="grid-2">
+          <div>
+            <label for="recv-dir">Thư mục lưu file nhận được</label>
+            <input type="text" id="recv-dir" placeholder="C:\Users\...\Downloads\LanVault" />
+          </div>
+          <div>
+            <label for="recv-port">Cổng LAN (TCP)</label>
+            <input type="number" id="recv-port" value="49200" min="1024" max="65535" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 12px;">
+          <div>
+            <label for="recv-name">Tên thiết bị hiển thị trong LAN</label>
+            <input type="text" id="recv-name" />
+          </div>
+          <div>
+            <label for="recv-custom-code">Mã ghép nối tùy chỉnh (để trống để tự tạo ngẫu nhiên 60-bit)</label>
+            <input type="text" id="recv-custom-code" placeholder="Tự động tạo dạng XXXX-XXXX-XXXX" />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="recv-discoverable" checked />
+          Cho phép máy kia tự tìm thấy trong LAN (UDP Broadcast — không chứa mật khẩu hay tên file)
+        </label>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-start-recv">▶ Bắt đầu lắng nghe nhận file</button>
+          <button class="btn btn-secondary" id="btn-regen-code" style="display:none;">🔄 Đổi mã ghép nối mới</button>
+          <button class="btn btn-secondary" id="btn-open-folder">📂 Mở thư mục lưu</button>
+          <button class="btn btn-danger" id="btn-stop-recv" style="display:none;">⏹ Dừng nhận</button>
+        </div>
+      </div>
+
+      <div class="card" id="recv-active-card" style="display:none;">
+        <h2>Trạng thái phiên nhận (Đang hoạt động)</h2>
+        <div class="code-box">
+          <div class="code-label">Mã ghép nối 1 lần (Nhập mã này trên máy gửi)</div>
+          <div class="code-value" id="recv-code-display">----</div>
+          <div class="hint">Nhấn vào mã hoặc nút dưới để sao chép • Tự khóa phiên nếu nhập sai quá 5 lần</div>
+          <div class="ip-list" id="recv-ip-list"></div>
+        </div>
+
+        <div class="sas-banner" id="recv-sas-banner">
+          <div>
+            <strong>Đã thiết lập kênh mã hóa đầu cuối AES-256-GCM</strong>
+            <div class="hint" style="margin:0;">Đối chiếu mã phiên (SAS) giống nhau trên cả 2 máy để xác nhận không có MITM</div>
+          </div>
+          <div class="sas-code" id="recv-sas-code">----</div>
+        </div>
+
+        <div class="progress-wrap" id="recv-progress-wrap">
+          <div id="recv-progress-label" style="font-size:13px;font-weight:600;">Đang nhận...</div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="recv-progress-fill"></div></div>
+          <div class="progress-stats">
+            <span id="recv-progress-bytes">0 B / 0 B</span>
+            <span id="recv-progress-speed">0 MB/s</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <h3>File đã nhận & xác thực toàn vẹn SHA-256</h3>
+        <div class="file-queue" id="recv-files-list">
+          <div class="hint">Chưa có file nào được nhận trong phiên này.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nhật ký bảo mật & kết nối (Máy nhận)</h2>
+        <div class="log-box" id="recv-log">
+          <div class="log-line info">Sẵn sàng. Nhấn "Bắt đầu lắng nghe nhận file" để tạo mã ghép nối.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEND PANEL -->
+    <section id="panel-send" class="panel">
+      <div class="card">
+        <h2>1. Chọn máy nhận trong mạng LAN</h2>
+        <h3>Các máy nhận tự phát hiện trong LAN</h3>
+        <div class="peer-list" id="send-peer-list">
+          <div class="hint">Đang lắng nghe tín hiệu máy nhận trong LAN... (Bạn cũng có thể nhập IP thủ công bên dưới)</div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="send-host">Địa chỉ IP máy nhận</label>
+            <input type="text" id="send-host" placeholder="Ví dụ: 192.168.1.15" />
+          </div>
+          <div>
+            <label for="send-port">Cổng LAN (TCP)</label>
+            <input type="number" id="send-port" value="49200" min="1024" max="65535" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="send-code">Mã ghép nối (xem trên màn hình máy nhận)</label>
+          <input type="text" id="send-code" placeholder="Ví dụ: 7K9M-2P4X-8Q3R" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Chọn file để mã hóa & gửi</h2>
+        <div class="drop-zone" id="drop-zone">
+          <div style="font-size:28px;">🔒📁</div>
+          <strong>Kéo thả file vào đây hoặc nhấn để chọn file</strong>
+          <p>Dữ liệu được truyền trực tiếp qua 127.0.0.1 vào đường hầm mã hóa AES-256-GCM (không lưu bản sao tạm, hỗ trợ file hàng chục GB)</p>
+          <input type="file" id="file-input" multiple style="display:none;" />
+        </div>
+        <div class="file-queue" id="send-file-queue"></div>
+
+        <div class="divider"></div>
+        <label for="send-local-paths">Hoặc dán đường dẫn file / thư mục trực tiếp trên máy này (mỗi dòng 1 đường dẫn — hỗ trợ gửi nguyên thư mục)</label>
+        <textarea id="send-local-paths" placeholder="Ví dụ:&#10;D:\Backup\DuAn&#10;C:\Users\Ten\Documents\HopDong.pdf"></textarea>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-send-now">🔐 Mã hóa & Gửi ngay</button>
+          <button class="btn btn-secondary" id="btn-clear-queue">🗑 Xóa danh sách chọn</button>
+        </div>
+
+        <div class="sas-banner" id="send-sas-banner" style="margin-top:14px;">
+          <div>
+            <strong>Đã xác thực máy nhận (X25519 + scrypt PSK)</strong>
+            <div class="hint" style="margin:0;">Kiểm tra mã phiên (SAS) trùng khớp với màn hình máy nhận</div>
+          </div>
+          <div class="sas-code" id="send-sas-code">----</div>
+        </div>
+
+        <div class="progress-wrap" id="send-progress-wrap">
+          <div id="send-progress-label" style="font-size:13px;font-weight:600;">Đang mã hóa và gửi...</div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="send-progress-fill"></div></div>
+          <div class="progress-stats">
+            <span id="send-progress-bytes">0 B / 0 B</span>
+            <span id="send-progress-speed">0 MB/s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nhật ký truyền mã hóa (Máy gửi)</h2>
+        <div class="log-box" id="send-log">
+          <div class="log-line info">Chọn máy nhận, nhập mã ghép nối và chọn file để bắt đầu.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const TOKEN = document.querySelector('meta[name="lanvault-token"]').content;
+    let selectedFiles = [];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 1024) return `${bytes || 0} B`;
+      const units = ['KB', 'MB', 'GB', 'TB'];
+      let val = bytes / 1024;
+      let u = 0;
+      while (val >= 1024 && u < units.length - 1) {
+        val /= 1024;
+        u++;
+      }
+      return `${val.toFixed(2)} ${units[u]}`;
+    }
+
+    function addLog(boxId, text, level = 'info') {
+      const box = document.getElementById(boxId);
+      const line = document.createElement('div');
+      const t = new Date().toLocaleTimeString('vi-VN');
+      line.className = `log-line ${level}`;
+      line.textContent = `[${t}] ${text}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function api(url, opts = {}) {
+      const headers = Object.assign({ 'X-LanVault-Token': TOKEN }, opts.headers || {});
+      if (opts.body && !(opts.body instanceof Blob) && typeof opts.body !== 'string') {
+        headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(opts.body);
+      }
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // Render receiver status
+    function renderReceiverStatus(status) {
+      const activeCard = document.getElementById('recv-active-card');
+      const btnStart = document.getElementById('btn-start-recv');
+      const btnStop = document.getElementById('btn-stop-recv');
+      const btnRegen = document.getElementById('btn-regen-code');
+
+      if (!status) {
+        activeCard.style.display = 'none';
+        btnStart.style.display = 'inline-flex';
+        btnStop.style.display = 'none';
+        btnRegen.style.display = 'none';
+        return;
+      }
+
+      activeCard.style.display = 'block';
+      btnStart.style.display = 'none';
+      btnStop.style.display = 'inline-flex';
+      btnRegen.style.display = 'inline-flex';
+
+      const codeEl = document.getElementById('recv-code-display');
+      codeEl.textContent = status.locked ? 'ĐÃ KHÓA — HÃY ĐỔI MÃ MỚI' : status.pairingCode;
+      codeEl.style.color = status.locked ? '#f87171' : '#34d399';
+
+      const ipList = document.getElementById('recv-ip-list');
+      ipList.innerHTML = '';
+      const addrs = status.addresses?.length
+        ? status.addresses
+        : [{ address: '127.0.0.1', interfaceName: 'Loopback' }];
+      for (const a of addrs) {
+        const pill = document.createElement('span');
+        pill.className = 'ip-pill';
+        pill.textContent = `${a.address}:${status.port} (${a.interfaceName})`;
+        pill.title = 'Nhấn để sao chép IP';
+        pill.onclick = () => {
+          navigator.clipboard?.writeText(a.address);
+          showToast(`Đã sao chép IP: ${a.address}`);
+        };
+        ipList.appendChild(pill);
+      }
+
+      const filesBox = document.getElementById('recv-files-list');
+      filesBox.innerHTML = '';
+      if (!status.receivedFiles || status.receivedFiles.length === 0) {
+        filesBox.innerHTML = '<div class="hint">Chưa có file nào được nhận trong phiên này.</div>';
+      } else {
+        for (const f of [...status.receivedFiles].reverse()) {
+          const item = document.createElement('div');
+          item.className = 'file-item';
+          const left = document.createElement('div');
+          const title = document.createElement('strong');
+          title.textContent = `✓ ${f.relPath}`;
+          const meta = document.createElement('div');
+          meta.className = 'file-meta';
+          meta.textContent = `${formatBytes(f.size)} • SHA-256: ${f.sha256.slice(0, 16)}...`;
+          left.append(title, meta);
+          item.append(left);
+          filesBox.appendChild(item);
+        }
+      }
+    }
+
+    // Copy pairing code on click
+    document.getElementById('recv-code-display').addEventListener('click', () => {
+      const code = document.getElementById('recv-code-display').textContent;
+      if (code && !code.includes('KHÓA')) {
+        navigator.clipboard?.writeText(code);
+        showToast(`Đã sao chép mã ghép nối: ${code}`);
+      }
+    });
+
+    // Receiver controls
+    document.getElementById('btn-start-recv').addEventListener('click', async () => {
+      try {
+        const res = await api('/api/receiver/start', {
+          method: 'POST',
+          body: {
+            destDir: document.getElementById('recv-dir').value.trim(),
+            port: Number(document.getElementById('recv-port').value || 49200),
+            deviceName: document.getElementById('recv-name').value.trim(),
+            pairingCode: document.getElementById('recv-custom-code').value.trim(),
+            discoverable: document.getElementById('recv-discoverable').checked,
+          },
+        });
+        renderReceiverStatus(res.status);
+        addLog('recv-log', `Đang lắng nghe trên cổng ${res.status.port}. Mã ghép nối: ${res.status.pairingCode}`, 'ok');
+      } catch (err) {
+        addLog('recv-log', `Lỗi khởi động: ${err.message}`, 'err');
+      }
+    });
+
+    document.getElementById('btn-stop-recv').addEventListener('click', async () => {
+      await api('/api/receiver/stop', { method: 'POST' });
+      renderReceiverStatus(null);
+      document.getElementById('recv-sas-banner').classList.remove('visible');
+      document.getElementById('recv-progress-wrap').classList.remove('visible');
+      addLog('recv-log', 'Đã dừng máy nhận và xóa khóa phiên khỏi bộ nhớ.', 'warn');
+    });
+
+    document.getElementById('btn-regen-code').addEventListener('click', async () => {
+      const res = await api('/api/receiver/regenerate', { method: 'POST' });
+      renderReceiverStatus(res.status);
+      addLog('recv-log', `Đã tạo mã ghép nối mới: ${res.status.pairingCode}`, 'ok');
+      showToast('Đã tạo mã ghép nối mới');
+    });
+
+    document.getElementById('btn-open-folder').addEventListener('click', async () => {
+      await api('/api/open-folder', {
+        method: 'POST',
+        body: { path: document.getElementById('recv-dir').value.trim() },
+      });
+    });
+
+    // Peers rendering
+    function renderPeers(peers) {
+      const box = document.getElementById('send-peer-list');
+      box.innerHTML = '';
+      if (!peers || peers.length === 0) {
+        box.innerHTML =
+          '<div class="hint">Chưa thấy máy nhận tự phát hiện trong LAN. Hãy bật chế độ nhận trên máy kia hoặc nhập IP trực tiếp bên dưới.</div>';
+        return;
+      }
+      for (const p of peers) {
+        const card = document.createElement('div');
+        card.className = 'peer-card';
+        const name = document.createElement('div');
+        name.className = 'peer-name';
+        name.textContent = `🖥 ${p.name}`;
+        const addr = document.createElement('div');
+        addr.className = 'peer-addr';
+        addr.textContent = `${p.ip}:${p.port}`;
+        card.append(name, addr);
+        card.onclick = () => {
+          document.querySelectorAll('.peer-card').forEach((c) => c.classList.remove('selected'));
+          card.classList.add('selected');
+          document.getElementById('send-host').value = p.ip;
+          document.getElementById('send-port').value = p.port;
+          showToast(`Đã chọn máy nhận ${p.name} (${p.ip})`);
+        };
+        box.appendChild(card);
+      }
+    }
+
+    // Drag & drop files
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+
+    function renderSelectedFiles() {
+      const q = document.getElementById('send-file-queue');
+      q.innerHTML = '';
+      selectedFiles.forEach((file, idx) => {
+        const row = document.createElement('div');
+        row.className = 'file-item';
+        const left = document.createElement('div');
+        left.innerHTML = '';
+        const name = document.createElement('strong');
+        name.textContent = file.webkitRelativePath || file.name;
+        const meta = document.createElement('div');
+        meta.className = 'file-meta';
+        meta.textContent = formatBytes(file.size);
+        left.append(name, meta);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-secondary';
+        delBtn.style.padding = '4px 10px';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => {
+          selectedFiles.splice(idx, 1);
+          renderSelectedFiles();
+        };
+        row.append(left, delBtn);
+        q.appendChild(row);
+      });
+    }
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      for (const f of e.target.files) selectedFiles.push(f);
+      fileInput.value = '';
+      renderSelectedFiles();
+    });
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      for (const f of e.dataTransfer.files) selectedFiles.push(f);
+      renderSelectedFiles();
+    });
+
+    document.getElementById('btn-clear-queue').addEventListener('click', () => {
+      selectedFiles = [];
+      document.getElementById('send-local-paths').value = '';
+      renderSelectedFiles();
+    });
+
+    // Send action
+    document.getElementById('btn-send-now').addEventListener('click', async () => {
+      const host = document.getElementById('send-host').value.trim();
+      const port = Number(document.getElementById('send-port').value || 49200);
+      const pairingCode = document.getElementById('send-code').value.trim();
+      const localPaths = document
+        .getElementById('send-local-paths')
+        .value.split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (!host) return addLog('send-log', 'Vui lòng nhập hoặc chọn địa chỉ IP máy nhận.', 'err');
+      if (!pairingCode) return addLog('send-log', 'Vui lòng nhập Mã ghép nối hiển thị trên máy nhận.', 'err');
+      if (selectedFiles.length === 0 && localPaths.length === 0) {
+        return addLog('send-log', 'Vui lòng chọn ít nhất 1 file hoặc nhập đường dẫn thư mục.', 'err');
+      }
+
+      const btn = document.getElementById('btn-send-now');
+      btn.disabled = true;
+
+      try {
+        // 1. Send dragged/dropped files one by one via zero-copy localhost stream
+        for (let i = 0; i < selectedFiles.length; i++) {
+          const file = selectedFiles[i];
+          const relName = file.webkitRelativePath || file.name;
+          addLog('send-log', `Bắt đầu mã hóa & gửi (${i + 1}/${selectedFiles.length}): ${relName}`, 'info');
+
+          const res = await fetch('/api/send/stream-file', {
+            method: 'POST',
+            headers: {
+              'X-LanVault-Token': TOKEN,
+              'X-Target-Host': host,
+              'X-Target-Port': String(port),
+              'X-Pairing-Code': encodeURIComponent(pairingCode),
+              'X-File-Name': encodeURIComponent(relName),
+              'Content-Type': 'application/octet-stream',
+            },
+            body: file,
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Gửi file thất bại');
+          }
+          addLog(
+            'send-log',
+            `✓ Hoàn tất & khớp SHA-256: ${relName} (${formatBytes(data.summary.avgSpeedBps)}/s)`,
+            'ok'
+          );
+        }
+
+        // 2. Send local paths/folders if provided
+        if (localPaths.length > 0) {
+          addLog('send-log', `Đang gửi ${localPaths.length} đường dẫn cục bộ...`, 'info');
+          const res = await api('/api/send/paths', {
+            method: 'POST',
+            body: { host, port, pairingCode, paths: localPaths },
+          });
+          addLog(
+            'send-log',
+            `✓ Hoàn tất gửi ${res.summary.fileCount} file (${formatBytes(res.summary.totalBytes)}) trong ${res.summary.durationSec}s`,
+            'ok'
+          );
+        }
+
+        selectedFiles = [];
+        renderSelectedFiles();
+        showToast('Gửi file mã hóa hoàn tất!');
+      } catch (err) {
+        addLog('send-log', `LỖI: ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // SSE live events
+    function connectSse() {
+      const es = new EventSource(`/api/events?token=${encodeURIComponent(TOKEN)}`);
+      es.addEventListener('peers', (e) => {
+        const data = JSON.parse(e.data);
+        renderPeers(data.peers);
+      });
+      es.addEventListener('receiver_status', (e) => {
+        renderReceiverStatus(JSON.parse(e.data));
+      });
+      es.addEventListener('receiver', (e) => {
+        const ev = JSON.parse(e.data);
+        if (ev.type === 'authenticated') {
+          document.getElementById('recv-sas-banner').classList.add('visible');
+          document.getElementById('recv-sas-code').textContent = ev.sas;
+          addLog('recv-log', `Đã xác thực máy gửi (${ev.remoteIp}) • Mã phiên SAS: ${ev.sas}`, 'ok');
+        } else if (ev.type === 'auth_failed') {
+          addLog('recv-log', `CẢNH BÁO từ ${ev.remoteIp} (${ev.failedAuthCount}/${ev.maxFailedAuth}): ${ev.message}`, 'err');
+        } else if (ev.type === 'session_locked') {
+          addLog('recv-log', `KHÓA PHIÊN BẢO MẬT: ${ev.reason}`, 'err');
+        } else if (ev.type === 'progress') {
+          const wrap = document.getElementById('recv-progress-wrap');
+          wrap.classList.add('visible');
+          const pct = ev.totalExpectedBytes > 0 ? (ev.totalBytes / ev.totalExpectedBytes) * 100 : 100;
+          document.getElementById('recv-progress-label').textContent = `Đang nhận (${ev.index}/${ev.fileCount}): ${ev.relPath}`;
+          document.getElementById('recv-progress-fill').style.width = `${pct.toFixed(1)}%`;
+          document.getElementById('recv-progress-bytes').textContent = `${formatBytes(ev.totalBytes)} / ${formatBytes(ev.totalExpectedBytes)} (${pct.toFixed(1)}%)`;
+          document.getElementById('recv-progress-speed').textContent = `${formatBytes(ev.speedBps)}/s`;
+        } else if (ev.type === 'file_complete') {
+          addLog('recv-log', `✓ Đã nhận & khớp SHA-256: ${ev.relPath} (${formatBytes(ev.size)})`, 'ok');
+        } else if (ev.type === 'transfer_complete') {
+          addLog('recv-log', `Hoàn tất nhận ${ev.fileCount} file trong ${ev.durationSec}s (${formatBytes(ev.avgSpeedBps)}/s).`, 'ok');
+        } else if (ev.type === 'transfer_error') {
+          addLog('recv-log', `Lỗi nhận file: ${ev.message}`, 'err');
+        }
+      });
+      es.addEventListener('sender', (e) => {
+        const ev = JSON.parse(e.data);
+        if (ev.type === 'authenticated') {
+          document.getElementById('send-sas-banner').classList.add('visible');
+          document.getElementById('send-sas-code').textContent = ev.sas;
+          addLog('send-log', `Đã xác thực E2EE với máy nhận • Mã phiên SAS: ${ev.sas}`, 'ok');
+        } else if (ev.type === 'progress') {
+          const wrap = document.getElementById('send-progress-wrap');
+          wrap.classList.add('visible');
+          const pct = ev.totalExpectedBytes > 0 ? (ev.totalBytes / ev.totalExpectedBytes) * 100 : 100;
+          document.getElementById('send-progress-label').textContent = `Đang mã hóa & gửi (${ev.index}/${ev.fileCount}): ${ev.relPath}`;
+          document.getElementById('send-progress-fill').style.width = `${pct.toFixed(1)}%`;
+          document.getElementById('send-progress-bytes').textContent = `${formatBytes(ev.totalBytes)} / ${formatBytes(ev.totalExpectedBytes)} (${pct.toFixed(1)}%)`;
+          document.getElementById('send-progress-speed').textContent = `${formatBytes(ev.speedBps)}/s`;
+        }
+      });
+    }
+
+    // Bootstrap
+    (async () => {
+      try {
+        const st = await api('/api/status');
+        document.getElementById('recv-dir').value = st.defaultDestDir;
+        document.getElementById('recv-port').value = st.defaultPort;
+        document.getElementById('recv-name').value = st.hostname;
+        renderPeers(st.peers);
+        renderReceiverStatus(st.receiver);
+        connectSse();
+      } catch (err) {
+        addLog('recv-log', `Không tải được trạng thái: ${err.message}`, 'err');
+      }
+    })();
+  </script>
+</body>
+</html>
